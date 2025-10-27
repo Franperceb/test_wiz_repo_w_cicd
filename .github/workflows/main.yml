@@ -1,0 +1,43 @@
+name: Python FastAPI CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          # Install development dependencies for linting and testing
+          pip install flake8 pytest
+
+      - name: Lint with flake8
+        run: |
+          # This is a placeholder command. Run your linter here.
+          # Example: Stop the build if there are Python syntax errors or undefined names
+          flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Test with pytest
+        run: |
+          # This is a placeholder command. Run your tests here.
+          pytest
+
+      - name: Build Docker image
+        # This step is included because a Dockerfile was detected in the repository.
+        run: |
+          docker build . --file Dockerfile --tag myapp:${{ github.sha }}
